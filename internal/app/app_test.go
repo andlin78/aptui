@@ -8,6 +8,8 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/mexirica/aptui/internal/apt"
 	"github.com/mexirica/aptui/internal/errlog"
 	"github.com/mexirica/aptui/internal/fetch"
@@ -3432,6 +3434,70 @@ func TestDetailContentMaxScroll_WithDetailInfo(t *testing.T) {
 	got := a.detailContentMaxScroll()
 	if got <= 0 {
 		t.Errorf("detailContentMaxScroll = %d, should be > 0 for long content", got)
+	}
+}
+
+func TestMouseWheelPackageScrollResetsDetailOffset(t *testing.T) {
+	a := newTestApp()
+	a.filtered = []model.Package{{Name: "vim"}, {Name: "git"}, {Name: "curl"}}
+	a.selectedIdx = 0
+	a.detailScrollOffset = 5
+
+	m, _ := a.onMouseClick(tea.MouseWheelMsg(tea.Mouse{
+		Y:      12,
+		Button: tea.MouseWheelDown,
+	}))
+	app := m.(App)
+
+	if app.detailScrollOffset != 0 {
+		t.Errorf("detailScrollOffset = %d, want 0 after package mouse scroll", app.detailScrollOffset)
+	}
+}
+
+func TestMouseClickPackageSelectionResetsDetailOffset(t *testing.T) {
+	a := newTestApp()
+	a.filtered = []model.Package{{Name: "vim"}, {Name: "git"}, {Name: "curl"}}
+	a.scrollOffset = 0
+	a.selectedIdx = 0
+	a.detailScrollOffset = 5
+
+	m, _ := a.onSideBySideClick(tea.Mouse{X: 10, Y: 11})
+	app := m.(App)
+
+	if app.detailScrollOffset != 0 {
+		t.Errorf("detailScrollOffset = %d, want 0 after package selection", app.detailScrollOffset)
+	}
+}
+
+func TestSideBySideDetailScrollDoesNotSpillIntoPackageList(t *testing.T) {
+	a := newTestApp()
+	a.width = 120
+	a.height = 40
+	a.sideBySide = true
+	a.filtered = []model.Package{{Name: "vim", Installed: true}}
+	a.selectedIdx = 0
+	a.detailName = "vim"
+	a.detailScrollOffset = 4
+	a.detailInfo = "Package: vim\nDescription: " + strings.Repeat("NARROW_PANE_MARKER ", 20)
+
+	view := ansi.Strip(a.View().Content)
+	lines := strings.Split(view, "\n")
+	leftWidth := a.sideListWidth()
+
+	foundDetailMarker := false
+	for _, line := range lines {
+		if !strings.Contains(line, "NARROW_PANE_MARKER") {
+			continue
+		}
+		foundDetailMarker = true
+		for _, markerStart := range []int{strings.Index(line, "NARROW_PANE_MARKER")} {
+			if markerStart >= 0 && lipgloss.Width(line[:markerStart]) < leftWidth {
+				t.Errorf("detail marker crossed into package list: line=%q", line)
+			}
+		}
+	}
+	if !foundDetailMarker {
+		t.Error("expected scrolled detail view to contain the detail marker")
 	}
 }
 

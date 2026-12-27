@@ -269,6 +269,7 @@ func (a *App) applyFilter(preserveSelection bool) {
 
 	a.selectedIdx = 0
 	a.scrollOffset = 0
+	a.detailScrollOffset = 0
 	if selectedName != "" {
 		for i, p := range a.filtered {
 			if p.Name == selectedName {
@@ -461,6 +462,9 @@ func scrollDetailView(content string, maxLines int, offset int) string {
 }
 
 func scrollDetailContent(content string, maxLines int, offset int) (string, int, int) {
+	if maxLines < 0 {
+		maxLines = 0
+	}
 	lines := strings.Split(content, "\n")
 	// Remove trailing empty line from final \n
 	if len(lines) > 0 && lines[len(lines)-1] == "" {

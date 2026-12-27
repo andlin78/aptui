@@ -107,8 +107,8 @@ func RenderPackageDetail(info string, width int, maxLines int, pageNum int) stri
 	// prefix: 1 space + label + space + colon + space = labelW + 4
 	prefixW := labelW + 4
 	maxValW := width - prefixW
-	if maxValW < 20 {
-		maxValW = 20
+	if maxValW < 1 {
+		maxValW = 1
 	}
 
 	var rendered []string
@@ -121,21 +121,30 @@ func RenderPackageDetail(info string, width int, maxLines int, pageNum int) stri
 
 		// Wrap long values instead of truncating
 		wrapValue := func(display string, style lipgloss.Style) []string {
-			if len(display) <= maxValW {
+			if lipgloss.Width(display) <= maxValW {
 				return []string{style.Render(display)}
 			}
 			var lines []string
-			for len(display) > 0 {
-				if len(display) <= maxValW {
-					lines = append(lines, display)
+			runes := []rune(display)
+			for len(runes) > 0 {
+				if lipgloss.Width(string(runes)) <= maxValW {
+					lines = append(lines, string(runes))
 					break
 				}
-				cut := maxValW
-				if idx := strings.LastIndex(display[:cut], " "); idx > 0 {
-					cut = idx
+				cut := 1
+				for cut < len(runes) && lipgloss.Width(string(runes[:cut+1])) <= maxValW {
+					cut++
 				}
-				lines = append(lines, display[:cut])
-				display = strings.TrimLeft(display[cut:], " ")
+				if cut < len(runes) {
+					for i := cut - 1; i > 0; i-- {
+						if runes[i] == ' ' {
+							cut = i
+							break
+						}
+					}
+				}
+				lines = append(lines, string(runes[:cut]))
+				runes = []rune(strings.TrimLeft(string(runes[cut:]), " "))
 			}
 			indent := strings.Repeat(" ", prefixW)
 			var result []string

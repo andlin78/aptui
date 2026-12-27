@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"charm.land/lipgloss/v2"
 	"github.com/mexirica/aptui/internal/apt"
 	"github.com/mexirica/aptui/internal/errlog"
 	"github.com/mexirica/aptui/internal/fetch"
@@ -117,6 +118,18 @@ func TestRenderPackageDetailMaxLines(t *testing.T) {
 	lines := strings.Split(strings.TrimRight(result, "\n"), "\n")
 	if len(lines) > 3 {
 		t.Errorf("expected at most 3 lines, got %d", len(lines))
+	}
+}
+
+func TestRenderPackageDetailDoesNotOverflowNarrowPane(t *testing.T) {
+	info := "Package: vim\nDescription: This description has enough text to wrap inside a narrow detail pane"
+
+	const width = 36
+	result := RenderPackageDetail(info, width, 0, 1)
+	for _, line := range strings.Split(strings.TrimRight(result, "\n"), "\n") {
+		if got := lipgloss.Width(line); got > width {
+			t.Errorf("detail line width = %d, want <= %d: %q", got, width, line)
+		}
 	}
 }
 

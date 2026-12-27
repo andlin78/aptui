@@ -48,6 +48,7 @@ func (a App) onMouseClick(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 			if a.selectedIdx < 0 {
 				a.selectedIdx = 0
 			}
+			a.detailScrollOffset = 0
 			a.adjustPackageScroll()
 			return a, a.updateSelectionCmd()
 		}
@@ -59,6 +60,7 @@ func (a App) onMouseClick(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 			if a.selectedIdx < 0 {
 				a.selectedIdx = 0
 			}
+			a.detailScrollOffset = 0
 			a.adjustPackageScroll()
 			return a, a.updateSelectionCmd()
 		}
@@ -122,6 +124,7 @@ func (a App) onMouseClick(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 		}
 
 		a.selectedIdx = idx
+		a.detailScrollOffset = 0
 		a.adjustPackageScroll()
 		return a, a.updateSelectionCmd()
 	}
@@ -246,6 +249,7 @@ func (a App) onSideBySideClick(m tea.Mouse) (tea.Model, tea.Cmd) {
 	}
 
 	a.selectedIdx = idx
+	a.detailScrollOffset = 0
 	a.adjustPackageScroll()
 	return a, a.updateSelectionCmd()
 }

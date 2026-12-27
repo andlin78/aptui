@@ -20,6 +20,9 @@
 - The PR branch currently has no reported GitHub checks or workflow runs; this
   is not evidence of a CI pass. Local `golangci-lint` was not run because it is
   not installed.
+- On 2026-12-27, package-detail scrolling state was reset for mouse wheel and
+  mouse click package selection changes, detail wrapping was bounded to the
+  pane width, and focused package UI rendering tests passed.
 
 ## Follow-up
 

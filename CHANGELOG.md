@@ -9,3 +9,8 @@ Notable changes to this project will be documented here following
 
 - Document the development workflow, project architecture and release approval
   requirements.
+
+### Fixed
+
+- Reset package-detail scrolling when the package selection changes with the
+  mouse, preventing stale detail content from affecting the package list view.
