@@ -13,9 +13,13 @@
 - At assessment, the fork had no GitHub Releases. Upstream `mexirica/aptui`
   has published releases. GoReleaser is configured to publish there, and a
   pushed `v*` tag also triggers APT repository signing and deployment.
-- The race and coverage test command was not run during workflow adoption:
-  the session permission gate rejected the isolated test-home and coverage
-  output paths. Run it in an approved environment.
+- On 2026-12-27, `go test ./... -race -coverprofile=coverage.out
+  -covermode=atomic` passed with a fresh isolated `HOME` using Go 1.27.4 on
+  linux/amd64. All package tests passed; aggregate statement coverage was
+  63.5%. `go build ./...` also passed.
+- The PR branch currently has no reported GitHub checks or workflow runs; this
+  is not evidence of a CI pass. Local `golangci-lint` was not run because it is
+  not installed.
 
 ## Follow-up
 
