@@ -328,12 +328,24 @@ export APTUI_THEME=light
 
 ## Documentation
 
+- [Development architecture](docs/architecture.md) — project structure, build and test commands
+- [Development decisions](docs/decisions.md) — confirmed workflow decisions
+- [Development progress](docs/progress.md) — verified status and follow-up
+- [Changelog](CHANGELOG.md) — unreleased and future user-visible changes
 - [Search & Filter](docs/filter.md) — full query syntax, field filters, boolean filters, size comparisons, sorting
 - [PPA Management](docs/ppa.md) — adding, removing, enabling and disabling PPAs
 - [Transaction History](docs/history.md) — how operations are recorded, undo/redo rules
 - [Mirror Fetch](docs/mirrors.md) — supported distros, how mirrors are tested and applied
 - [Export & Import](docs/portpkg.md) — exporting and importing package lists
 - [Version Selection](docs/version.md) — viewing available versions, installing specific versions, downgrading
+
+### Copilot development workflow
+
+Before editing, review the project documentation, current release tags, changelog,
+branch and working tree. Make requested changes on a feature branch, preserve
+existing behavior, run relevant checks and open a pull request. The
+[Copilot instructions](.github/copilot-instructions.md) describe session
+initialization, progress updates and the approval requirements for releases.
 
 ---
 
